@@ -28,7 +28,7 @@ function rwWeightView(){
     <h2>Measurement history</h2>${logs.length?logs.slice().reverse().map(x=>`<div class="rw-list-row"><div><b>${fmt(x.value)} ${units}</b><small>${new Date(x.date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</small></div><button class="rw-icon-button" data-rw="delete-weight|${x.id}" aria-label="Delete measurement">×</button></div>`).join(''):rwEmpty('＋','No weigh-ins yet','Your entries will appear here after you save your first measurement.')}`;
 }
 function rwStrengthView(){
-  const all=d.past.flatMap(w=>w.sets||[]).filter(s=>+s.wt>0&&+s.reps>0);
+  const all=d.past.flatMap(w=>w.sets||[]).filter(s=>!s.w&&!s.warmup&&+s.wt>0&&+s.reps>0);
   const best={}; all.forEach(s=>{const e=rwWt(s)*(1+(+s.reps)/30);if(!best[s.ex]||e>best[s.ex].value)best[s.ex]={value:e,unit:units};});
   const lifts=Object.entries(best).sort((a,b)=>b[1].value-a[1].value);
   const score=Math.round(lifts.reduce((a,[,v])=>a+v.value,0));
@@ -45,7 +45,7 @@ function rwSettingsView(){
       ${row('Appearance','Choose your preferred app theme',`<div class="rw-segment"><button class="${isDark?'active':''}" data-rw="theme|dark">Dark</button><button class="${!isDark?'active':''}" data-rw="theme|light">Light</button></div>`)}
       ${row('Data Mode','Use your own recorded workouts and measurements',`<span class="rw-value static">Personal data</span>`)}
       ${row('Units','Weight and workout measurements',`<div class="rw-segment"><button class="${units==='kg'?'active':''}" data-rw="unit|kg">kg</button><button class="${units==='lb'?'active':''}" data-rw="unit|lb">lb</button></div>`)}
-      ${row('Version','REPWISE app version',`<span class="rw-value static">v15.0</span>`)}
+      ${row('Version','REPWISE app version',`<span class="rw-value static">v16.0</span>`)}
     </section>
     <div class="rw-settings-section-title">TRAINING PREFERENCES</div><section class="rw-settings-card">
       ${row('Automatic Rest Time','Start a rest timer when you complete a set',toggle('auto',d.auto!==false))}
@@ -55,7 +55,7 @@ function rwSettingsView(){
       ${row('Export Data','Download your workouts, routines and measurements',`<button class="rw-value" data-rw="export">Export JSON ↗</button>`)}
       ${row('Reset App Data','Permanently clear locally saved workout data',`<button class="rw-danger" data-rw="reset">${rwResetArmed?'Confirm reset':'Reset data'}</button>`)}
     </section>
-    <p class="rw-settings-foot">REPWISE · v14.1<br>Your data stays in this browser on this device.</p>`;
+    <p class="rw-settings-foot">REPWISE · v16.0<br>Your data stays in this browser on this device.</p>`;
 }
 
 // Add the prototype's progress-detail cards while preserving the original workout/anatomy behavior.
@@ -158,7 +158,7 @@ function rwWorkoutDetail(){
   ${w.notes?`<section class="c"><b>Session Notes</b><p class="m">${esc(w.notes)}</p></section>`:''}<button class="rw-secondary-action" data-rw="edit-workout|${esc(w.id||w.date)}">Edit workout</button>`;
 }
 function rwExerciseDetail(){
-  const sets=d.past.flatMap(w=>(w.sets||[]).filter(s=>s.ex===rwExerciseName).map(s=>({...s,date:w.date}))).filter(s=>+s.wt>0&&+s.reps>0);
+  const sets=d.past.flatMap(w=>(w.sets||[]).filter(s=>!s.w&&!s.warmup&&s.ex===rwExerciseName).map(s=>({...s,date:w.date}))).filter(s=>+s.wt>0&&+s.reps>0);
   const best=sets.reduce((a,s)=>{const e=rwWt(s)*(1+(+s.reps)/30);return !a||e>a.e?{e,s}:a},null);
   const volume=sets.reduce((a,s)=>a+rwWt(s)*(+s.reps||0),0);
   const rir={0:0,1:0,'2+':0};sets.forEach(s=>{const r=s.rir===''||s.rir==null?2:+s.rir;rir[r<=0?0:r===1?1:'2+']++});
@@ -412,19 +412,19 @@ rwStatsView=function(){
   const now=Date.now(),span=per?per*864e5:Infinity;
   const inRange=(a,b)=>d.past.filter(w=>{const age=now-new Date(w.date).getTime();return age>=a&&age<b;});
   const cur=per?inRange(0,span):d.past,prev=per?inRange(span,span*2):[];
-  const sets=cur.flatMap(w=>w.sets||[]),allSets=d.past.flatMap(w=>w.sets||[]),volume=ss=>ss.reduce((a,s)=>a+rwWt(s)*(+s.reps||0),0);
-  const byMuscle={},byEx={};sets.forEach(s=>{if(s.m)byMuscle[s.m]=(byMuscle[s.m]||0)+1;if(s.ex)byEx[s.ex]=(byEx[s.ex]||0)+1;});
+  const sets=cur.flatMap(w=>(w.sets||[]).filter(s=>!s.w&&!s.warmup)),allSets=d.past.flatMap(w=>(w.sets||[]).filter(s=>!s.w&&!s.warmup)),volume=ss=>ss.reduce((a,s)=>a+rwWt(s)*(+s.reps||0),0);
+  const byMuscle={},byMuscleVolume={},byEx={};sets.forEach(s=>{const parts=Array.isArray(s.muscles)&&s.muscles.length?s.muscles:(window.RX_MUSCLE_WEIGHTS?window.RX_MUSCLE_WEIGHTS(s.ex,s.m):[{m:s.m,w:1}]);parts.forEach(part=>{const muscle=typeof part==='string'?part:part.m,weight=typeof part==='string'?.45:(+part.w||.45);if(muscle){byMuscle[muscle]=(byMuscle[muscle]||0)+weight;byMuscleVolume[muscle]=(byMuscleVolume[muscle]||0)+rwWt(s)*(+s.reps||0)*weight;}});if(s.ex)byEx[s.ex]=(byEx[s.ex]||0)+1;});
   const muscles=Object.entries(byMuscle).sort((a,b)=>b[1]-a[1]),exercises=Object.entries(byEx).sort((a,b)=>b[1]-a[1]);
   const favorite=(d.fav||[]).filter(n=>allSets.some(s=>s.ex===n));
   const priorities=d.priorityMuscles||[];
   const tile=(l,v)=>`<div class="c rw-stat-tile"><span class="m">${l}</span><b>${v}</b></div>`;
   const periodLabels=[[7,'1W'],[30,'1M'],[90,'3M'],[180,'6M'],[365,'1Y'],[0,'All']];
   return `<div class="rw-page-head"><button class="rw-back" data-rw="back">‹</button><h1>Statistics</h1></div><div class="chips rw-periods">${periodLabels.map(([v,l])=>`<button class="${per===v?'on':''}" data-rw="period|${v}">${l}</button>`).join('')}</div>
-  ${sets.length?`<div class="rw-stat-grid">${tile('Total Workouts',cur.length)}${tile('Total Volume',`${Math.round(volume(sets)).toLocaleString()} ${units}`)}${tile('Total Exercises',new Set(sets.map(s=>s.ex)).size)}${tile('Average Reps / Set',(sets.reduce((a,s)=>a+(+s.reps||0),0)/sets.length).toFixed(1))}</div><p class="m rw-period-compare">${per?`Previous equivalent period: ${prev.length} workouts · ${Math.round(volume(prev.flatMap(w=>w.sets||[]))).toLocaleString()} ${units} volume`:'All recorded time'}</p>
+  ${sets.length?`<div class="rw-stat-grid">${tile('Total Workouts',cur.length)}${tile('Total Volume',`${Math.round(volume(sets)).toLocaleString()} ${units}`)}${tile('Total Exercises',new Set(sets.map(s=>s.ex)).size)}${tile('Average Reps / Set',(sets.reduce((a,s)=>a+(+s.reps||0),0)/sets.length).toFixed(1))}</div><p class="m rw-period-compare">${per?`Previous equivalent period: ${prev.length} workouts · ${Math.round(volume(prev.flatMap(w=>(w.sets||[]).filter(s=>!s.w&&!s.warmup)))).toLocaleString()} ${units} volume`:'All recorded time'}</p>
   <section class="c"><b>Training Highlights</b><div class="rw-stat-highlight"><span>Most trained muscle</span><b>${esc(muscles[0]?.[0]||'—')}</b></div><div class="rw-stat-highlight"><span>Most performed exercise</span><b>${esc(exercises[0]?.[0]||'—')}</b></div><div class="rw-stat-highlight"><span>Manually favorited exercises</span><b>${favorite.length?favorite.map(esc).join(', '):'None recorded in this period'}</b></div></section>
   <section class="c"><b>Priority Muscles</b><p class="m">Choose the muscle groups you want to monitor. This does not change your routines.</p><div class="rw-priority-grid">${M.map(m=>`<button class="rw-priority-chip ${priorities.includes(m)?'selected':''}" data-rw="priority|${esc(m)}">${esc(m)}</button>`).join('')}</div></section>
   <section class="c"><b>Muscle Balance</b>${muscles.map(([m,n])=>`<button class="rw-muscle-stat" data-rw="muscle|${esc(m)}"><span>${esc(m)}</span><span>${Math.round(n/sets.length*100)}%</span></button><div class="bar"><i style="width:${n/sets.length*100}%;background:#8B5CF6"></i></div>`).join('')}</section>
-  <section class="c"><b>Muscle Group Statistics</b>${muscles.map(([m,n])=>`<button class="rw-list-row rw-click-row" data-rw="muscle|${esc(m)}"><span><b>${esc(m)}</b><small>${n} sets · ${Math.round(sets.filter(s=>s.m===m).reduce((a,s)=>a+rwWt(s)*(+s.reps||0),0)).toLocaleString()} ${units} volume</small></span><span>›</span></button>`).join('')}</section>
+  <section class="c"><b>Muscle Group Statistics</b>${muscles.map(([m,n])=>`<button class="rw-list-row rw-click-row" data-rw="muscle|${esc(m)}"><span><b>${esc(m)}</b><small>${n.toFixed(1)} effective sets · ${Math.round(byMuscleVolume[m]||0).toLocaleString()} ${units} weighted volume</small></span><span>›</span></button>`).join('')}</section>
   <section class="c"><b>Exercise Frequency</b>${exercises.slice(0,10).map(([n,k])=>`<button class="rw-list-row rw-click-row" data-rw="exercise|${esc(n)}"><span><b>${esc(n)}</b><small>${k} working sets</small></span><span>›</span></button>`).join('')}</section>`:rwEmpty('▥','No Analytics Yet','Complete workouts to populate volume, exercise frequency, muscle balance and effort metrics.')}`;
 };
 

@@ -1,4 +1,13 @@
-const C='repwise-v16',F=['./','index.html','body.js','anatomy.js','extra.js','upgrade.js','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('repwise-')&&k!==C).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+const CACHE='repwise-v17';
+const ASSETS=['./','index.html','body.js','anatomy.js','repwise_grouped_muscles.glb','extra.js','upgrade.js','enhancements.js','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);await self.skipWaiting();})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('repwise-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim();})()));
+self.addEventListener('fetch',event=>{
+ const request=event.request;if(request.method!=='GET')return;
+ const url=new URL(request.url);if(url.origin!==self.location.origin)return;
+ if(request.mode==='navigate'){
+  event.respondWith((async()=>{try{const response=await fetch(request);const cache=await caches.open(CACHE);cache.put('index.html',response.clone());return response;}catch(error){return (await caches.match(request))||(await caches.match('index.html'))||Response.error();}})());
+  return;
+ }
+ event.respondWith((async()=>{const cached=await caches.match(request);if(cached)return cached;try{const response=await fetch(request);if(response.ok){const cache=await caches.open(CACHE);cache.put(request,response.clone());}return response;}catch(error){return cached||Response.error();}})());
+});

@@ -7,6 +7,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="REPWISE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#09090D"><meta name="description" content="REPWISE — intelligent training, workout tracking and muscle recovery insights.">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -228,6 +231,47 @@ body{min-height:100vh;background:radial-gradient(ellipse at 50% 0,rgba(139,92,24
 .rw-session-context textarea{min-height:56px;height:56px}.rw-add-exercise select{width:100%;margin:8px 0}.rw-period-compare{padding:0 3px 8px}.rw-library-card:last-child{border-bottom:0}
 :root[data-theme="light"] .rw-home-last-session,:root[data-theme="light"] .rw-history-session,:root[data-theme="light"] .rw-insight-row{background:#fff!important}
 
+
+/* REPWISE v16: focused mobile interactions and compact data views */
+.rx-home-kpis .c{width:100%;min-width:0;text-align:left;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.rx-home-kpis .c b{font-size:21px}.rx-home-kpis small{font-size:9px;color:var(--rw-muted)}
+.rx-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rw-chevron{font-size:22px!important;color:var(--rw-muted)!important;background:transparent!important;padding:4px 8px!important}
+.rw-history-session{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:13px 14px;margin:0 0 8px;background:var(--rw-surface);border:1px solid var(--rw-border);border-radius:14px}
+.rw-history-session>span:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}.rw-history-session b{font-size:12px}.rw-history-session small{font-size:10px;color:var(--rw-muted)}.rw-history-session>span:last-child{font-size:21px;color:var(--rw-muted)}
+.rx-year-grid{display:grid;grid-template-columns:repeat(53,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));grid-auto-flow:column;gap:2px;margin:12px 0 6px}.rx-year-grid button{padding:0;min-width:0;aspect-ratio:1;border-radius:2px;background:#292936}.rx-year-grid button.hit{background:#22C55E}.rx-year-grid button.sel{outline:1px solid var(--rw-lilac);outline-offset:1px}
+.rx-warmup{background:rgba(139,92,246,.12);border-radius:9px;padding:4px}.rx-set-note{margin:3px 0 8px 39px;width:calc(100% - 39px);padding:7px 9px!important;font-size:12px!important}.rx-session-head,.rx-session-row{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,.75fr) minmax(0,1fr) 32px 24px;gap:5px;align-items:center}.rx-session-head{font-size:9px;color:var(--rw-muted);padding:5px 0}.rx-session-row{margin:6px 0}.rx-session-row input,.rx-session-row select{width:100%;min-width:0;padding:8px 3px!important;text-align:center;font-size:12px!important}.rx-session-row button{padding:7px 4px!important}.rx-plan-row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,.7fr) minmax(0,1fr) 38px 22px;gap:5px;align-items:center;margin:7px 0;font-size:10px}.rx-plan-row input,.rx-plan-row select{width:100%;min-width:0;padding:8px 3px!important;font-size:12px!important}.rx-plan-row label{display:flex;align-items:center;gap:2px}.rx-plan-row label input{width:14px}
+.rx-search-box{margin-top:12px}.rx-search-results{max-height:260px;overflow:auto}.rx-search-box>input{margin:9px 0}.rx-create-form{border:1px solid #8B5CF655}.rx-subtitle{display:block;font-size:10px;margin:14px 0 5px;color:var(--rw-muted)}.rx-categories{margin:12px 0;padding:11px 12px;background:var(--rw-surface);border:1px solid var(--rw-border);border-radius:13px}.rx-categories summary{font-size:11px;font-weight:700;cursor:pointer}.rx-routines button{touch-action:pan-y;-webkit-touch-callout:none;user-select:none}.rx-menu{border-color:#8B5CF655}.rx-recommendation{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.rx-recommendation button{padding:6px 9px!important}.rx-chart{margin:10px 0}.rx-home-kpis .c:active,.rw-history-session:active{transform:scale(.985)}
+#v .rx-search-box input,#v .rx-plan-row input,#v .rx-session-row input{font-size:16px}
+@media(max-width:380px){.rx-session-head,.rx-session-row{grid-template-columns:26px minmax(0,1fr) minmax(0,.65fr) minmax(0,.85fr) 28px 22px;gap:3px}.rx-plan-row{grid-template-columns:40px minmax(0,1fr) minmax(0,.65fr) minmax(0,.9fr) 30px 20px;gap:3px}.rx-year-grid{gap:1px}}
+@media(prefers-reduced-motion:reduce){.rw-history-session,.rx-home-kpis .c{transition:none!important}}
+
+
+/* REPWISE v16: real responsive application layout (no simulated handset frame/status bar). */
+html,body{min-height:100%;}
+body{overflow-x:hidden;}
+.rw-prototype-stage{width:100%;min-height:calc(100dvh - 64px);display:block;padding:0;margin:0;}
+#v{display:block;width:100%;max-width:1080px;height:calc(100dvh - 64px);min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;padding:24px 28px 128px;scrollbar-width:none;}
+#v::-webkit-scrollbar{display:none;}
+#n{position:fixed;z-index:30;left:50%;right:auto;bottom:16px;transform:translateX(-50%);width:min(420px,calc(100% - 36px));height:66px;max-width:420px;display:flex;align-items:center;justify-content:space-around;gap:5px;padding:7px 14px calc(7px + env(safe-area-inset-bottom,0px));border:1px solid var(--rw-border);border-radius:40px;background:rgba(21,21,28,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 38px #0007;}
+#n button{flex:1;max-width:none;min-width:0;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 4px;border:0;border-radius:28px;background:transparent;color:var(--rw-muted);font-size:11px;font-weight:650;}
+#n button.on{background:rgba(139,92,246,.13);color:var(--rw-lilac);}
+#n svg{width:21px;height:21px;margin:0;max-width:none;}
+#r{position:fixed;z-index:28;left:50%;right:auto;bottom:94px;transform:translateX(-50%);width:min(520px,calc(100% - 28px));max-width:520px;margin:0;}
+@media(max-width:600px){
+ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;}
+ .rw-showcase-header{display:none;}
+ .rw-prototype-stage{height:100dvh;min-height:0;padding:0;}
+ #v{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;min-height:0;padding:calc(17px + env(safe-area-inset-top,0px)) 16px calc(112px + env(safe-area-inset-bottom,0px));margin:0;overflow-x:hidden;overflow-y:auto;}
+ #n{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;width:auto;max-width:none;height:62px;padding:5px 10px;border-radius:36px;}
+ #n button{min-height:48px;font-size:10px;}
+ #n svg{width:20px;height:20px;}
+ #r{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:none;width:auto;max-width:none;}
+ #a3d canvas{height:clamp(300px,76vw,370px);}
+}
+@media(min-width:1000px){#v{padding-left:36px;padding-right:36px;}}
+@media(prefers-reduced-motion:reduce){#n *,#v *{scroll-behavior:auto!important;transition:none!important;animation:none!important;}}
+
 </style>
 </head>
 <body>
@@ -242,15 +286,10 @@ body{min-height:100vh;background:radial-gradient(ellipse at 50% 0,rgba(139,92,24
     <div class="rw-header-context"><span class="rw-context-dot"></span> INTERACTIVE APP <span class="rw-context-divider"></span> DARK MODE</div>
   </div>
 </header>
-<div class="rw-prototype-stage">
-  <div class="rw-device-frame">
-    <div class="rw-device-screen">
-      <div class="rw-ios-status" aria-label="Phone status bar"><span>9:41</span><div class="rw-notch" aria-hidden="true"><i></i><b></b></div><span class="rw-status-icons">▮▮ ◉ ▰</span></div>
-      <main id="v"></main>
-      <div id="r"></div>
-      <nav id="n"></nav>
-    </div>
-  </div>
+<div class="rw-prototype-stage" id="app-stage">
+  <main id="v" aria-live="polite"></main>
+  <div id="r"></div>
+  <nav id="n" aria-label="Main navigation"></nav>
 </div>
 <script src="body.js"></script>
 <script src="anatomy.js"></script>
@@ -387,9 +426,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='mo')month=new Date(month.getFullYear(),month.getMonth()+ +i,1);
   save();draw()});
 draw();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script src="extra.js"></script>
 <script src="upgrade.js"></script>
+<script src="enhancements.js"></script>
 </body>
 </html>
