@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Workout log</title>
+<title>REPWISE — Training, Recovery & Progress</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-title" content="Workout">
-<meta name="claude:search" content="A dark gym tracker with push, pull and legs routines, live set logging, muscle recovery estimates, most trained muscle, exercise tips, a workout calendar, bodyweight and notes.">
+<meta name="apple-mobile-web-app-title" content="REPWISE">
+<meta name="theme-color" content="#09090D"><meta name="description" content="REPWISE — intelligent training, workout tracking and muscle recovery insights.">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -57,6 +57,87 @@ nav{left:0;right:0;bottom:0;max-width:none;border-radius:0;border:0;border-top:1
 .g button.on,.g button.trained{background:#22C55E;color:#09090D}
 .yr{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,9px);grid-auto-columns:9px;gap:2px;overflow-x:auto;padding-bottom:6px}.yr button{padding:0;border-radius:1.5px;background:#272733}.yr button.hit{background:#22C55E}.yr button.sel{outline:1px solid #fff}
 *{touch-action:manipulation}select{color:#fff;background:#1F1F2A;border:0;border-radius:12px;padding:10px}input,select,textarea{font-size:16px}
+
+/* REPWISE v13 — cohesive visual refinement */
+:root{
+  color-scheme:dark;
+  --rw-bg:#09090D;--rw-surface:#15151C;--rw-raised:#1F1F2A;
+  --rw-purple:#8B5CF6;--rw-purple-deep:#6D28D9;--rw-lilac:#C4B5FD;
+  --rw-text:#FAFAFC;--rw-muted:#A1A1AA;--rw-border:rgba(255,255,255,.085);
+}
+html{background:var(--rw-bg);scroll-behavior:smooth}
+body{
+  background:radial-gradient(ellipse at 50% -15%,rgba(139,92,246,.13),transparent 44%),var(--rw-bg);
+  color:var(--rw-text);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+main{width:100%;max-width:520px;min-height:100dvh;margin:0 auto;padding:20px 16px calc(108px + env(safe-area-inset-bottom,0px))}
+h1{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.2;margin:4px 0 16px}
+h2{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:22px 0 9px}
+.c{
+  background:var(--rw-surface);border:1px solid var(--rw-border);
+  border-radius:17px;padding:14px;margin-bottom:12px;box-shadow:none;
+}
+.m{color:var(--rw-muted);font-size:12px;line-height:1.45}
+.f{gap:10px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--rw-raised);border:1px solid transparent;border-radius:12px;padding:10px 12px;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+button{font-weight:600;cursor:pointer}
+button:active{transform:scale(.985)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--rw-lilac);outline-offset:2px}
+input,select,textarea{font-size:16px}
+input::placeholder,textarea::placeholder{color:#71717A}
+.p,.on{background:var(--rw-purple);color:#fff}
+.go{width:100%;border:0;border-radius:15px;padding:14px 16px;background:linear-gradient(105deg,var(--rw-purple),var(--rw-purple-deep));color:#fff;font-weight:700;letter-spacing:.005em;box-shadow:0 8px 24px rgba(109,40,217,.18);margin:2px 0 12px}
+.kpis{gap:9px}
+.kpis .c{padding:12px;margin:0;min-height:76px}
+.kpis .c b{font-size:23px;letter-spacing:-.035em;line-height:1.2;margin-top:4px}
+nav{
+  left:0;right:0;bottom:0;max-width:none;margin:0;border:0;border-top:1px solid var(--rw-border);
+  border-radius:0;background:rgba(9,9,13,.94);padding:8px 24px calc(9px + env(safe-area-inset-bottom,0px));
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:20;
+}
+nav button,nav .on{background:transparent;color:var(--rw-muted);font-size:10px;border:0;border-radius:10px}
+nav button.on{color:var(--rw-lilac);background:rgba(139,92,246,.10)}
+nav svg{width:22px;height:22px}
+.seg{background:#101017;border:1px solid var(--rw-border);border-radius:12px;padding:3px}
+.seg button{background:transparent;color:var(--rw-muted);border:0;padding:9px}
+.seg button.on{background:var(--rw-purple);color:#fff}
+.bar{height:7px;background:#292936;border-radius:99px;overflow:hidden}
+.bar i{border-radius:99px}
+.swipe{gap:9px;padding-bottom:2px}
+.swipe>.c{border-radius:17px}
+.pair{max-width:100%;margin:8px auto 0;gap:6px}
+.pair figure{min-width:0;margin:4px 0}
+.pair figcaption{margin-top:6px;color:var(--rw-muted)}
+#a3d{min-width:0;overflow:hidden;border-radius:14px}
+#a3d canvas{width:100%;height:clamp(330px,78vw,430px);max-height:430px;display:block;border-radius:13px;outline:none;touch-action:pan-y}
+#a3d .seg{margin:0 0 8px}
+#a3d .m{font-size:12px}
+#a3d .f{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.055);gap:12px}
+#a3d .f:last-child{border-bottom:0}
+#a3d .f span:last-child{text-align:right;color:#F4F4F5;font-variant-numeric:tabular-nums}
+#a3d p{margin:8px 0}
+#a3d b{color:#fff}
+.chips{gap:7px}
+.chips button{font-size:12px;padding:8px 11px}
+.row{border:1px solid var(--rw-border);background:var(--rw-raised);margin-top:7px}
+.s{gap:5px}
+.s input,.s button{border-radius:9px;padding:9px 3px}
+.s .num{border-color:var(--rw-purple);color:var(--rw-lilac)}
+.yr{gap:3px;grid-auto-columns:10px;grid-template-rows:repeat(7,10px)}
+.yr button{border:0}
+.yr button.hit{background:var(--rw-purple)}
+.g button.on{background:var(--rw-purple);color:#fff}
+select{border:1px solid var(--rw-border)}
+textarea{resize:vertical}
+@media(min-width:700px){
+  main{padding-top:28px}
+  #a3d canvas{height:420px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style>
 </head>
 <body>
